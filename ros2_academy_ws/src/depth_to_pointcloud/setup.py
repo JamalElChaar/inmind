@@ -22,6 +22,7 @@ setup(
     entry_points={
         'console_scripts': [
             'depth_to_pointcloud_node = depth_to_pointcloud.depth_to_pointcloud_node:main',
+            'depth_to_pointcloud_client = depth_to_pointcloud.depth_to_pointcloud_client:main',
         ],
     },
 )

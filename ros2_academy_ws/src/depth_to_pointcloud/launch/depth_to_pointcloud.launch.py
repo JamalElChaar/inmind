@@ -56,6 +56,13 @@ def generate_launch_description():
             'vertical_fov_deg': LaunchConfiguration('vertical_fov_deg'),
         }]
     )
+    depth_to_pointcloud_client = Node(
+        package='depth_to_pointcloud',
+        executable='depth_to_pointcloud_client',
+        name='depth_to_pointcloud_client',
+        output='screen'
+        
+    )
     
     return LaunchDescription([
         depth_topic_arg,
@@ -64,4 +71,5 @@ def generate_launch_description():
         horizontal_fov_deg_arg,
         vertical_fov_deg_arg,
         depth_to_pointcloud_node,
+        depth_to_pointcloud_client,
     ])

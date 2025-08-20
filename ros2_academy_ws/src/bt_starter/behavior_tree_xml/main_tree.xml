@@ -1,0 +1,21 @@
+<!-- trees/detect_move_grab_transform.xml -->
+
+<root main_tree="MainTree">
+  <BehaviorTree ID="MainTree">
+    <Sequence name="Detect_Move_Grab_Transform">
+
+      <RetryUntilSuccessful num_attempts="1000000">
+        <DetectObject object_pose="{approach_distance}"/>
+      </RetryUntilSuccessful>
+
+      <NavigateToObject goal_pose="{approach_distance}"/>
+
+      <RetryUntilSuccessful num_attempts="1000000">
+        <GrabPose pose="{raw_pose}"/>
+      </RetryUntilSuccessful>
+
+      <TransformPose input_pose="{raw_pose}" transformed_pose="{goal_pose}"/>
+
+    </Sequence>
+  </BehaviorTree>
+</root>

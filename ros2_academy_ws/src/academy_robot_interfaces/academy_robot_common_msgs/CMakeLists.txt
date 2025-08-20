@@ -3,6 +3,7 @@ project(academy_robot_common_msgs)
 
 find_package(ament_cmake REQUIRED)
 find_package(builtin_interfaces REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
 set(msg_files
@@ -15,6 +16,8 @@ set(srv_files
   "srv/SetFloat64.srv"
   "srv/SetInt32.srv"
   "srv/SetString.srv"
+  "srv/GrabPose.srv"
+  "srv/SendPose.srv"
 )
 
 set(action_files
@@ -26,6 +29,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   ${action_files}
   DEPENDENCIES
     builtin_interfaces
+    geometry_msgs
   ADD_LINTER_TESTS
 )
 

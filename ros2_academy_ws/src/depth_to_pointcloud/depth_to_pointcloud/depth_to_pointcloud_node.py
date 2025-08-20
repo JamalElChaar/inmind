@@ -3,16 +3,17 @@
 import math
 import numpy as np
 import open3d as o3d
-
 import rclpy
 from rclpy.node import Node
-
+import cv2
+from collections import deque
 from std_msgs.msg import Header
 from sensor_msgs.msg import Image, CameraInfo, PointCloud2
 
 from cv_bridge import CvBridge
 import sensor_msgs_py.point_cloud2 as pc2
 
+from depth_to_pointcloud_msgs.srv import GrabPointCloud
 
 class DepthToPointCloudNode(Node):
     """
@@ -30,7 +31,7 @@ class DepthToPointCloudNode(Node):
         self.fy = None
         self.cx = None
         self.cy = None
-        
+
         self.declare_parameter('depth_topic', '/front_rgbd_camera/depth/image_raw')
         self.declare_parameter('camera_info_topic', '/front_rgbd_camera/depth/camera_info')
         self.declare_parameter('point_cloud_topic', '/point_cloud')
@@ -48,9 +49,15 @@ class DepthToPointCloudNode(Node):
         self.depth_sub = self.create_subscription(Image, self.depth_topic, self.depth_callback, 10)
         self.camera_info_sub = self.create_subscription(CameraInfo, self.camera_info_topic, self.camera_info_callback, 10)
 
-        self.pcd_pub = self.create_publisher(PointCloud2, self.point_cloud_topic, 10)
-        
+        self.pcd_srvc = self.create_service(GrabPointCloud, 'grab_pc_srv', self.grab_pc_callback)
         self.get_logger().info('Depth to PointCloud Node initialized')
+
+    def grab_pc_callback(self, request, response):
+        if self.pcd_msg is not None:
+            response.cloud = self.pcd_msg
+        else:
+            self.get_logger().warn("No point cloud available yet")
+        return response
 
     def camera_info_callback(self, msg):
         if self.fx is None:
@@ -63,6 +70,8 @@ class DepthToPointCloudNode(Node):
             self.fy = self.height / (2 * math.tan(V_FOV_rad / 2))
             self.cx = self.width / 2
             self.cy = self.height / 2
+
+
             self.get_logger().info(f'Using calculated intrinsics: fx={self.fx:.2f}, fy={self.fy:.2f}, cx={self.cx:.2f}, cy={self.cy:.2f}')
 
     def depth_callback(self, msg):
@@ -72,10 +81,7 @@ class DepthToPointCloudNode(Node):
 
         try:
             depth_image = self.bridge.imgmsg_to_cv2(msg, desired_encoding='passthrough')
-            pcd_msg = self.process_depth_image(depth_image, msg.header)
-            
-            if pcd_msg is not None:
-                self.pcd_pub.publish(pcd_msg)
+            self.pcd_msg = self.process_depth_image(depth_image, msg.header)
 
         except Exception as e:
             self.get_logger().error(f'Error processing depth image: {str(e)}')
@@ -85,17 +91,16 @@ class DepthToPointCloudNode(Node):
             # Clean depth image by removing invalid values
             depth_image_clean = np.copy(depth_image)
             depth_image_clean[np.isinf(depth_image_clean)] = np.nan
-
+            
             valid_mask = ~np.isnan(depth_image_clean)
             if not np.any(valid_mask):
                 self.get_logger().warn('No valid depth values found')
                 return None
-
+            
             # Create Open3D point cloud from depth image
             o3d_depth = o3d.geometry.Image(depth_image_clean.astype(np.float32))
             intrinsic = o3d.camera.PinholeCameraIntrinsic(self.width, self.height, self.fx, self.fy, self.cx, self.cy)
             pcd = o3d.geometry.PointCloud.create_from_depth_image(o3d_depth, intrinsic)
-
             # Convert to ROS PointCloud2 message
             points = np.asarray(pcd.points)
             cloud_header = Header()

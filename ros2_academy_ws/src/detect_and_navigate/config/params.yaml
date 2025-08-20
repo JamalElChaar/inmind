@@ -1,0 +1,3 @@
+approach_action_server:
+  ros_parameters:
+    threshold: 0.3
