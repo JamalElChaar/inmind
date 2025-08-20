@@ -54,6 +54,7 @@ class DepthToPointCloudNode(Node):
 
     def grab_pc_callback(self, request, response):
         if self.pcd_msg is not None:
+            self.get_logger().info('sending point cloud')
             response.cloud = self.pcd_msg
         else:
             self.get_logger().warn("No point cloud available yet")
@@ -101,6 +102,8 @@ class DepthToPointCloudNode(Node):
             o3d_depth = o3d.geometry.Image(depth_image_clean.astype(np.float32))
             intrinsic = o3d.camera.PinholeCameraIntrinsic(self.width, self.height, self.fx, self.fy, self.cx, self.cy)
             pcd = o3d.geometry.PointCloud.create_from_depth_image(o3d_depth, intrinsic)
+
+
             # Convert to ROS PointCloud2 message
             points = np.asarray(pcd.points)
             cloud_header = Header()

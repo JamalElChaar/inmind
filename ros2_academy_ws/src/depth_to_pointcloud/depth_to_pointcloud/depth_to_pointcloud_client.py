@@ -7,6 +7,8 @@ from scipy.spatial.transform import Rotation as R
 
 import rclpy
 from rclpy.node import Node
+from rclpy.callback_groups import MutuallyExclusiveCallbackGroup
+from rclpy.executors import MultiThreadedExecutor
 
 import sensor_msgs_py.point_cloud2 as pc2
 from geometry_msgs.msg import PoseStamped 
@@ -22,21 +24,25 @@ class PointCloudRegistration(Node):
         super ().__init__('PointCloudRegistartion')
 
     # Create service to execute everything in this node
-        self.srv = self.create_service(GrabPose, "grab_pose_service", self.handle_request)
+        self.outer_srv = self.create_service(GrabPose, "grab_pose_service", self.handle_request)
 
     # Send request to get pointcloud and register it afterwards
-        self.cli = self.create_client(GrabPointCloud, 'grab_pc_srv')
-        while not self.cli.wait_for_service(timeout_sec=1.0):
-            self.get_logger().info('Waiting for service...')
+        self.inner_cb_group = MutuallyExclusiveCallbackGroup()
+        self.inner_cli = self.create_client(GrabPointCloud, 'grab_pc_srv', callback_group=self.inner_cb_group)
+        while not self.inner_cli.wait_for_service(timeout_sec=1.0):
+            self.get_logger().info('Waiting for grab pc service...')
 
         self.get_logger().info("GrabPose service ready.")
 
     def handle_request(self, request, response):
+        self.get_logger().info("GrabPose service executing .")
         req = GrabPointCloud.Request()
         req.request = True
-        future = self.cli.call_async(req)
-        rclpy.spin_until_future_complete(self, future)
-
+        future = self.inner_cli.call_async(req)
+        self.get_logger().info("Grab point cloud service called .")
+        while not future.done() and rclpy.ok():
+            rclpy.spin_once(self, timeout_sec=0.1)
+        self.get_logger().info("Grab point cloud service finished .")
         res = future.result()
         arr = pc2.read_points_numpy(res.cloud, field_names=("x", "y", "z"))
         arr = np.asarray(arr, dtype=np.float64)
@@ -52,7 +58,7 @@ class PointCloudRegistration(Node):
             [1, 0, 0, 0],
             [0, -1, 0, 0],
             [0, 0, -1, 0],
-            [0, 0, 0, 1]
+            [0, 0, 0, 1]    
         ])
         pcd.transform(transform_matrix)
         o3d.visualization.draw_geometries([pcd], window_name="Received Point Cloud")
@@ -84,27 +90,30 @@ class PointCloudRegistration(Node):
         evaluation = o3d.pipelines.registration.evaluate_registration(
                 mesh_copy, object_copy, 0.02)
         o3d.visualization.draw_geometries([mesh_copy, object_copy])
-        object_pose = self.transform_to_pose(T, "robot_front_rgbd_camera_depth_frame")
+        # Print transform obtained
+        self.get_logger().info(f"Rotation sub-matrix:\n{T[:3, :3]}")
+        self.get_logger().info(f"Determinant: {np.linalg.det(T[:3, :3])}")
+        object_pose = self.transform_to_pose(T, "robot_front_rgbd_camera_depth_optical_frame")
+        object_pose = self.convert_pose_camera_to_ros(object_pose)
         response.pose = object_pose
+        # Print pose
+        self.get_logger().info(f"x={object_pose.pose.position.x}, y={object_pose.pose.position.y}, z={object_pose.pose.position.z}")
         return response
 
 
-
-    def cut_along_z(self, pcd, lower=45, upper=55):
+    def cut_along_z(self, pcd, lower=40, upper=50):
         points = np.asarray(pcd.points)
 
         z_low = np.percentile(points[:, 2], lower)
         z_high = np.percentile(points[:, 2], upper)
 
-        idx = np.where((points[:, 2] > z_low) & (points[:, 2] < z_high))[0]
-        sampled_pcd = pcd.select_by_index(idx)
+        idx = np.where((points[:, 2] > z_low) & (points[:, 2] < z_high))[0]   
         voxel_size = 0.001  
-        sampled_pcd = sampled_pcd.voxel_down_sample(voxel_size)
+        sampled_pcd = pcd.select_by_index(idx).voxel_down_sample(voxel_size)
         return sampled_pcd
     
     def transform_to_pose(self, T, frame_id) -> PoseStamped:
         pose = PoseStamped()
-
         # Translation
         pose.pose.position.x = float(T[0, 3])
         pose.pose.position.y = float(T[1, 3])
@@ -112,16 +121,41 @@ class PointCloudRegistration(Node):
 
         # Rotation
         rotation_matrix = T[:3, :3]
-        quat = R.from_matrix(rotation_matrix).as_quat()  # [x, y, z, w]
 
-        pose.pose.orientation.x = float(quat[0])
-        pose.pose.orientation.y = float(quat[1])
-        pose.pose.orientation.z = float(quat[2])
-        pose.pose.orientation.w = float(quat[3])
+        # try:
+        #     # Force orthonormalization with SVD
+        #     U, _, Vt = np.linalg.svd(rotation_matrix)
+        #     R_corrected = U @ Vt
+        #     if np.linalg.det(R_corrected) < 0:
+        #         U[:, -1] *= -1
+        #         R_corrected = U @ Vt
+
+        #     quat = R.from_matrix(R_corrected).as_quat()
+        # except Exception as e:
+        #     self.get_logger().error(f"Quaternion conversion failed: {e}")
+        #     quat = [0.0, 0.0, 0.0, 1.0] 
+
+        # pose.pose.orientation.x = float(quat[0])
+        # pose.pose.orientation.y = float(quat[1])
+        # pose.pose.orientation.z = float(quat[2])
+        # pose.pose.orientation.w = float(quat[3])
+        pose.pose.orientation.x = 0.0
+        pose.pose.orientation.y = 0.0
+        pose.pose.orientation.z = 0.0
+        pose.pose.orientation.w = 1.0
 
         pose.header.frame_id = frame_id
         return pose
-
+    # Since frame in ros and point cloud are different, we have to convert before sending to tf2
+    def convert_pose_camera_to_ros(self, pose_cam) -> PoseStamped:
+        pose_ros = PoseStamped()
+        pose_ros.header = pose_cam.header
+        pose_ros.pose.position.x =  pose_cam.pose.position.z
+        pose_ros.pose.position.y = -pose_cam.pose.position.x
+        pose_ros.pose.position.z =  pose_cam.pose.position.y
+        pose_ros.pose.orientation = pose_cam.pose.orientation
+        return pose_ros
+    
     def preprocess_point_cloud(self, pcd, voxel_size):
 
         radius_normal = voxel_size * 2
@@ -199,8 +233,29 @@ class PointCloudRegistration(Node):
         mesh_path = os.path.join(get_package_share_directory(pkg),
                              "meshes", "socket_cap_screw.stl")
         mesh = o3d.io.read_triangle_mesh(str(mesh_path))
+        # the following line is to shift the mesh to its own center, 
+        # that way we are translating from 0 0 0 in camera frame
+        mesh.translate(-mesh.get_center())
         mesh.scale(0.012, center=mesh.get_center())
         mesh.compute_vertex_normals()
-        pcd = mesh.sample_points_uniformly(number_of_points=1000)
+        pcd = mesh.sample_points_uniformly(number_of_points=1500)
 
         return pcd
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = PointCloudRegistration()
+    executor = MultiThreadedExecutor()
+    executor.add_node(node)
+    try:
+        executor.spin()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        executor.shutdown()
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()

@@ -3,6 +3,7 @@
 TransformPose::TransformPose(const std::string & name, const BT::NodeConfiguration & config)
 : BT::SyncActionNode(name,config){
     node_ = rclcpp::Node::make_shared("transform_pose_node");
+
     tf_buffer_ = std::make_shared<tf2_ros::Buffer>(node_->get_clock());
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_);
     
@@ -16,6 +17,7 @@ BT::PortsList TransformPose::providedPorts(){
 BT::NodeStatus TransformPose::tick(){
     rclcpp::spin_some(node_);
     geometry_msgs::msg::PoseStamped input_pose;
+        RCLCPP_INFO_STREAM(node_->get_logger(), "from frame: '"<< input_pose.header.frame_id <<"'");
     if (!getInput("input_pose", input_pose))
     {
         RCLCPP_ERROR(node_->get_logger(), "No input pose detected");
