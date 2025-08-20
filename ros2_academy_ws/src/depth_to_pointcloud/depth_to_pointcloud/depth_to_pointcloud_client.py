@@ -66,9 +66,9 @@ class PointCloudRegistration(Node):
     # Convert screw mesh to pcd
         pcd2 = self.get_mesh_as_pcd()
 
-    # Crop around detecetd object
+    # Crop around detected object
         box = o3d.geometry.AxisAlignedBoundingBox(
-                        min_bound=[-0.2, 0, -1],  # x, y, z
+                        min_bound=[-0.2, 0, -1],
                         max_bound=[0.2, 1, 1]
                     )
         best_pcd = pcd.crop(box)
@@ -87,14 +87,9 @@ class PointCloudRegistration(Node):
         mesh_copy.transform(T)
 
         best_pcd.paint_uniform_color([0.0, 1.0, 0.0])  # green
-        evaluation = o3d.pipelines.registration.evaluate_registration(
-                mesh_copy, object_copy, 0.02)
         o3d.visualization.draw_geometries([mesh_copy, object_copy])
-        # Print transform obtained
-        self.get_logger().info(f"Rotation sub-matrix:\n{T[:3, :3]}")
-        self.get_logger().info(f"Determinant: {np.linalg.det(T[:3, :3])}")
         object_pose = self.transform_to_pose(T, "robot_front_rgbd_camera_depth_optical_frame")
-        object_pose = self.convert_pose_camera_to_ros(object_pose)
+        object_pose = self.revert_flip(object_pose)
         response.pose = object_pose
         # Print pose
         self.get_logger().info(f"x={object_pose.pose.position.x}, y={object_pose.pose.position.y}, z={object_pose.pose.position.z}")
@@ -147,12 +142,12 @@ class PointCloudRegistration(Node):
         pose.header.frame_id = frame_id
         return pose
     # Since frame in ros and point cloud are different, we have to convert before sending to tf2
-    def convert_pose_camera_to_ros(self, pose_cam) -> PoseStamped:
+    def revert_flip(self, pose_cam) -> PoseStamped:
         pose_ros = PoseStamped()
         pose_ros.header = pose_cam.header
-        pose_ros.pose.position.x =  pose_cam.pose.position.z
-        pose_ros.pose.position.y = -pose_cam.pose.position.x
-        pose_ros.pose.position.z =  pose_cam.pose.position.y
+        pose_ros.pose.position.x = pose_cam.pose.position.x
+        pose_ros.pose.position.y = pose_cam.pose.position.y
+        pose_ros.pose.position.z = -pose_cam.pose.position.z
         pose_ros.pose.orientation = pose_cam.pose.orientation
         return pose_ros
     

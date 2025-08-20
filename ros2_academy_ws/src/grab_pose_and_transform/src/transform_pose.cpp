@@ -17,7 +17,6 @@ BT::PortsList TransformPose::providedPorts(){
 BT::NodeStatus TransformPose::tick(){
     rclcpp::spin_some(node_);
     geometry_msgs::msg::PoseStamped input_pose;
-        RCLCPP_INFO_STREAM(node_->get_logger(), "from frame: '"<< input_pose.header.frame_id <<"'");
     if (!getInput("input_pose", input_pose))
     {
         RCLCPP_ERROR(node_->get_logger(), "No input pose detected");

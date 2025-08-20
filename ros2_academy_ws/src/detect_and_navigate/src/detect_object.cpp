@@ -10,7 +10,7 @@ DetectObject::DetectObject(const std::string & name,const BT::NodeConfiguration 
     void DetectObject::last_scan_callback(sensor_msgs::msg::LaserScan::SharedPtr msg){
         last_scan = std::move(msg);
     }
-// can modify to have object not infront of lidar for LATER
+
     BT::NodeStatus DetectObject::tick(){
         rclcpp::spin_some(mynode);
         if(last_scan == nullptr){

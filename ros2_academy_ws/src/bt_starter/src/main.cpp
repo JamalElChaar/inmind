@@ -1,7 +1,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <behaviortree_cpp_v3/bt_factory.h>
 #include <ament_index_cpp/get_package_share_directory.hpp>
-
+#include <behaviortree_cpp_v3/loggers/bt_zmq_publisher.h>
 #include "grab_pose_and_transform/transform_pose.hpp"
 #include "grab_pose_and_transform/grab_pose.hpp"
 #include "detect_and_navigate/navigate_to_object.hpp"
@@ -19,6 +19,9 @@ int main(int argc, char ** argv){
     std::string tree_file = ament_index_cpp::get_package_share_directory("bt_starter") +
     "/behavior_tree_xml/main_tree.xml";
     BT::Tree tree = factory.createTreeFromFile(tree_file);
+    // To visualize tree with groot2:
+    BT::PublisherZMQ publisher(tree);
+    
     BT::NodeStatus status = BT::NodeStatus::RUNNING;
     while (rclcpp::ok() && status == BT::NodeStatus::RUNNING)
     {   

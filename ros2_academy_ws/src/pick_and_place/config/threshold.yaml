@@ -1,0 +1,3 @@
+pick_and_place:
+  ros_parameters:
+    arm_to_gripper_threshold: 0.12

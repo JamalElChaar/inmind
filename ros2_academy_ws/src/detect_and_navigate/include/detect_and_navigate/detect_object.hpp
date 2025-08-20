@@ -8,7 +8,8 @@
 class DetectObject : public BT::SyncActionNode {
 public:
     DetectObject(const std::string & name, const BT::NodeConfiguration &config);
-    static BT::PortsList providedPorts();
+    static BT::PortsList providedPorts(); // To set output post (detected object position)
+    // Read lidar readings and find closest object in tick() function
     BT::NodeStatus tick() override;
 
 private:
