@@ -18,6 +18,7 @@ This repository contains a modular ROS 2 workspace for simulation and developmen
       - [Teleoperation (Keyboard)](#teleoperation-keyboard)
       - [Joint Trajectory Controller (RQT)](#joint-trajectory-controller-rqt)
     - [2. **Universal Robots Description**](#2-universal-robots-description)
+  - [Executing the detect and grasp process](#executing-the-detect-and-grasp-process)
   - [Packages Overview](#packages-overview)
 ---
 
@@ -156,6 +157,38 @@ ros2 launch ur_description view_ur.launch.py ur_type:=ur3
 ```
 Replace `ur3` with any supported type: `ur3`, `ur3e`, `ur5`, `ur5e`, `ur7e`, `ur10`, `ur10e`, `ur12e`, `ur16e`, `ur15`, `ur20`, `ur30`.
 
+## Executing the detect and grasp process
+
+### Spawn World
+```sh
+ros2 launch academy_robot_gazebo_ignition spawn_world.launch.py
+```
+
+### Spawn Robot
+```sh
+ros2 launch academy_robot_gazebo_ignition spawn_robot.launch.py robot:=academy_robot robot_model:=academy_robot_plus has_arm:=true
+```
+
+### Tick the Behaviour Tree
+
+This will run the following nodes:
+- Detect and navigate
+- Apply point cloud registration
+- Grab Pose and transform it to the arm's base link frame
+
+In a seperate terminal, after spawning the world then the robot, run:
+```sh
+source install/setup.bash
+ros2 launch bt_starter full_simulation.launch.py
+```
+### Pick and place
+Seperately, to run the pick and place in rviz:
+
+After spawning the world and robot:
+```sh
+source install/setup.bash
+ros2 launch pick_and_place test.launch.py
+```
 ## Packages Overview
 
 - **academy_robot_common**: Common launch and utility scripts.
