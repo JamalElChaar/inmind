@@ -11,6 +11,7 @@
 class TransformPose : public BT::SyncActionNode{
 public:
     TransformPose(const std::string & name, const BT::NodeConfiguration & config);
+    // one port to receive pose, one to output it:
     static BT::PortsList providedPorts();
     BT::NodeStatus tick() override;
 

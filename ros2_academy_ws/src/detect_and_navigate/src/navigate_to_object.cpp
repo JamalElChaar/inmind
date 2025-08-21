@@ -18,7 +18,7 @@ BT::NodeStatus NavigateToObject::onStart(){
     auto distance = getInput<double>("goal_pose");
     // check if node received an output from previous node
     if(!distance){
-        RCLCPP_ERROR(mynode->get_logger(), "Missing input (goalpose)");
+        RCLCPP_ERROR(mynode->get_logger(), "Missing input");
         return BT::NodeStatus::FAILURE;
     }
     // goal is just a distance to move forward, assuming object is directly facing robot
@@ -62,8 +62,6 @@ void NavigateToObject::result_callback(const GoalHandle::WrappedResult & result)
         result_success = true;
         result_finished = true;
         RCLCPP_INFO(mynode->get_logger(), "Result was succesfuly received");
-        RCLCPP_INFO_STREAM(mynode->get_logger(), "Message from server: '"
-         << result.result->response.message << "'");
     } else {
         result_success = false;
         result_finished = true;
