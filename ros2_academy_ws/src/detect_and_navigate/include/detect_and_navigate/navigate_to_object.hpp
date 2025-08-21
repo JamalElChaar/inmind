@@ -6,6 +6,9 @@
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <academy_robot_navigation_msgs/action/move.hpp>
 
+// BT node to call the ros2 action server, sending it the goal (required distance to move) on start
+// and checking feedback while running, returns success once goal succeeds 
+
 class NavigateToObject : public BT::StatefulActionNode{
 public:
     using move = academy_robot_navigation_msgs::action::Move;

@@ -6,6 +6,9 @@
 #include <academy_robot_common_msgs/srv/grab_pose.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 
+// BT node to call the python nodes depth_to_pointcloud, calls a service to grab the point cloud, 
+// register it, then return the pose of the object
+
 class GrabPose : public BT::SyncActionNode{
 public:
     GrabPose(const std::string & name, const BT::NodeConfiguration & config);

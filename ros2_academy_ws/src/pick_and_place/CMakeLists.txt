@@ -35,6 +35,8 @@ target_link_libraries(main pick_and_place_node)
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 install(TARGETS main caller DESTINATION lib/${PROJECT_NAME})
 
+# The following are to make the package importable into other packages, inspired by official rclcpp package's cmake list
+
 target_include_directories(${PROJECT_NAME}
   PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"

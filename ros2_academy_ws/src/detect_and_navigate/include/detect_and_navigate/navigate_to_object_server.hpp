@@ -6,6 +6,11 @@
 #include <academy_robot_navigation_msgs/action/move.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <geometry_msgs/msg/twist_stamped.hpp>
+
+// This is a regular ros2 node acting as an action server to move the robot to target
+// by publishing to cmd topic
+
+
 class NavigateToObjectServer : public rclcpp::Node{
 public:
     NavigateToObjectServer();

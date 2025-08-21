@@ -21,6 +21,9 @@ set(transformdeps tf2 tf2_ros tf2_geometry_msgs)
 
 add_library(${PROJECT_NAME} src/grab_pose.cpp src/transform_pose.cpp)
 ament_target_dependencies(${PROJECT_NAME} ${dependencies} ${transformdeps})
+
+# The following are to make the package importable into other packages, inspired by official rclcpp package's cmake list
+
 target_include_directories(${PROJECT_NAME}
   PUBLIC
   "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"

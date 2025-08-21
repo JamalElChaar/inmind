@@ -8,6 +8,8 @@
 #include <tf2_ros/transform_listener.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
 
+// BT node to transform the pose obtained from pointcloud registration to the base link frame of the arm
+
 class TransformPose : public BT::SyncActionNode{
 public:
     TransformPose(const std::string & name, const BT::NodeConfiguration & config);

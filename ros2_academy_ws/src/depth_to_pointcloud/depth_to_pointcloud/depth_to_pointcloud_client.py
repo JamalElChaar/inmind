@@ -27,7 +27,7 @@ class PointCloudRegistration(Node):
         self.outer_srv = self.create_service(GrabPose, "grab_pose_service", self.handle_request)
 
     # Send request to get pointcloud and register it afterwards
-        self.inner_cb_group = MutuallyExclusiveCallbackGroup()
+        self.inner_cb_group = MutuallyExclusiveCallbackGroup() # This was added to avoid errors related to calling a service within a service
         self.inner_cli = self.create_client(GrabPointCloud, 'grab_pc_srv', callback_group=self.inner_cb_group)
         while not self.inner_cli.wait_for_service(timeout_sec=1.0):
             self.get_logger().info('Waiting for grab pc service...')
@@ -38,6 +38,7 @@ class PointCloudRegistration(Node):
         self.get_logger().info("GrabPose service executing .")
         req = GrabPointCloud.Request()
         req.request = True
+    # inner client is the one that calls the grab point cloud service (from depth camera)
         future = self.inner_cli.call_async(req)
         self.get_logger().info("Grab point cloud service called .")
         while not future.done() and rclpy.ok():
@@ -91,12 +92,13 @@ class PointCloudRegistration(Node):
         object_pose = self.transform_to_pose(T, "robot_front_rgbd_camera_depth_optical_frame")
         object_pose = self.revert_flip(object_pose)
         response.pose = object_pose
-        # Print pose
+        # Print pose obtained
         self.get_logger().info(f"x={object_pose.pose.position.x}, y={object_pose.pose.position.y}, z={object_pose.pose.position.z}")
         return response
 
 
     def cut_along_z(self, pcd, lower=40, upper=50):
+        # This function converts the point cloud to an array and rmeoves points along the z-axis (which is into the screen in camera view)
         points = np.asarray(pcd.points)
 
         z_low = np.percentile(points[:, 2], lower)
@@ -134,6 +136,8 @@ class PointCloudRegistration(Node):
         # pose.pose.orientation.y = float(quat[1])
         # pose.pose.orientation.z = float(quat[2])
         # pose.pose.orientation.w = float(quat[3])
+
+        # We care about the position more than orientation in this case
         pose.pose.orientation.x = 0.0
         pose.pose.orientation.y = 0.0
         pose.pose.orientation.z = 0.0
@@ -147,6 +151,7 @@ class PointCloudRegistration(Node):
         pose_ros.header = pose_cam.header
         pose_ros.pose.position.x = pose_cam.pose.position.x
         pose_ros.pose.position.y = pose_cam.pose.position.y
+        # Transformation I applied (for visual purposes only) flipped the z, had to revert for transform later 
         pose_ros.pose.position.z = -pose_cam.pose.position.z
         pose_ros.pose.orientation = pose_cam.pose.orientation
         return pose_ros
@@ -208,6 +213,7 @@ class PointCloudRegistration(Node):
             voxel_size
         )
         voxel_size = 0.001
+        # Lower voxel size for ICP makes it more accurate
         result_icp = self.icp_registration(
             pcd_,
             pcd__,
@@ -231,6 +237,7 @@ class PointCloudRegistration(Node):
         # the following line is to shift the mesh to its own center, 
         # that way we are translating from 0 0 0 in camera frame
         mesh.translate(-mesh.get_center())
+        # Mesh was scaled 0.02 in gazebo world, but had to scale further as depth image changed the objects size and shape
         mesh.scale(0.012, center=mesh.get_center())
         mesh.compute_vertex_normals()
         pcd = mesh.sample_points_uniformly(number_of_points=1500)

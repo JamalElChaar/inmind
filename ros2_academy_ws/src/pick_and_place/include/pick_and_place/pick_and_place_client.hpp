@@ -6,6 +6,9 @@
 #include <geometry_msgs/msg/pose.hpp>
 #include <academy_robot_common_msgs/srv/send_pose.hpp>
 
+// BT node to call the pick and place service wiht the request having the objects pose
+// Uses a custom SendPose service
+
 class PickAndPlaceClient : public BT::SyncActionNode{
 public:
     PickAndPlaceClient(const std::string & name, const BT::NodeConfiguration & config);

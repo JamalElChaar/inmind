@@ -11,6 +11,7 @@
 #include <moveit/planning_scene_interface/planning_scene_interface.h>
 #include <moveit_msgs/msg/collision_object.hpp>
 
+// Regular ROS2 node acting as a server to execute the pick and place process
 
 using Pose = geometry_msgs::msg::PoseStamped;
 
@@ -21,10 +22,8 @@ public:
     PickAndPlace(const rclcpp::NodeOptions & options);
         void init();
 
-    // added init again as i was facing errors and warnings due to a weak pointer (from the shared_from_this())
-    // could probably find a solution for it wihtout this function but would rather put the time into
-    // the project currently
-
+    // added init again as I was facing errors and warnings due to a weak pointer (from the shared_from_this())
+    
 private:
     std::unique_ptr<MoveGroupInterface> arm;
     std::unique_ptr<MoveGroupInterface> gripper;
