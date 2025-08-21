@@ -15,3 +15,4 @@ apt-get install -y ros-humble-rqt-joint-trajectory-controller
 apt-get install -y ros-humble-joint-trajectory-controller
 apt-get install -y ros-humble-joint-state-broadcaster
 apt-get install -y ros-humble-moveit
+apt-get install -y ros-humble-behaviortree-cpp-v3

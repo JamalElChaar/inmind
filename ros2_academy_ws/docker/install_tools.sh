@@ -11,6 +11,7 @@ apt update && apt install -y \
   python3-pip libsdbus-c++-dev
   
 python3 -m pip install python-can flask websockets
-
+python3 -m pip install --upgrade --force-reinstall "numpy<2.0"
+python3 -m pip install open3d
 ARCHITECTURE=$(uname -m)
 echo "Found architecture ${ARCHITECTURE}"
