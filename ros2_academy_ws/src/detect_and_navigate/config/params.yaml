@@ -1,3 +1,3 @@
-approach_action_server:
+navigate_to_object_server:
   ros_parameters:
-    threshold: 0.3
+    threshold: 0.2

@@ -7,7 +7,7 @@ PickAndPlaceClient::PickAndPlaceClient(const std::string & name, const BT::NodeC
     client_ = node_->create_client<academy_robot_common_msgs::srv::SendPose>("pick_and_place_service");
 }
 BT::PortsList PickAndPlaceClient::providedPorts(){
-    return { BT::InputPort<geometry_msgs::msg::Pose>("target_pose") };
+    return { BT::InputPort<geometry_msgs::msg::PoseStamped>("target_pose") };
 }
 BT::NodeStatus PickAndPlaceClient::tick(){
     geometry_msgs::msg::PoseStamped pose;

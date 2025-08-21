@@ -12,9 +12,9 @@ find_package(rclcpp REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(detect_and_navigate REQUIRED)
 find_package(grab_pose_and_transform REQUIRED)
-
+find_package(pick_and_place REQUIRED)
 add_executable(main src/main.cpp)
-ament_target_dependencies(main ament_index_cpp detect_and_navigate grab_pose_and_transform )
+ament_target_dependencies(main ament_index_cpp detect_and_navigate grab_pose_and_transform pick_and_place)
 
 install(TARGETS
     main

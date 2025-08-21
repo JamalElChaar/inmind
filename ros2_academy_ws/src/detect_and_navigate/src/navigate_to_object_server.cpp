@@ -3,7 +3,7 @@ using Move = academy_robot_navigation_msgs::action::Move;
 using GoalHandle = rclcpp_action::ServerGoalHandle<Move>;
 
 NavigateToObjectServer::NavigateToObjectServer(): Node("navigate_to_object_server_node"){
-    this->declare_parameter("threshold",0.4);
+    this->declare_parameter("threshold",0.2);
     threshold_ = this->get_parameter("threshold").as_double();
     this->server_ = rclcpp_action::create_server<Move>(this, "navigate_to_object",
       std::bind(&NavigateToObjectServer::handle_goal, this, std::placeholders::_1, std::placeholders::_2),
@@ -55,7 +55,11 @@ const std::shared_ptr<GoalHandle> goal_handle){
 
     auto result = std::make_shared<Move::Result>();
     rclcpp::Rate loop_rate(50);
-    double target_distance = goal->goal.x - threshold_ + 0.3685;
+
+    // The following definition is the camera with respect to the odom as we are reading Odom messages
+    double camera_wrt_odom = 0.3685;
+    // Offset from camera and add a threshold, +0.2 to offset the odometry reading as its publishing messages that are slightly off
+    double target_distance = goal->goal.x - threshold_ + camera_wrt_odom;
     while(rclcpp::ok()){
         if (goal_handle->is_canceling()) {
             result->response.success = false;

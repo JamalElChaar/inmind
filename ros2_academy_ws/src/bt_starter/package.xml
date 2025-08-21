@@ -13,6 +13,7 @@
   <depend>rclcpp</depend>
   <depend>detect_and_navigate</depend>
   <depend>grab_pose_and_transform</depend>
+  <depend>pick_and_place</depend>
   <depend>ament_index_cpp</depend>
 
 

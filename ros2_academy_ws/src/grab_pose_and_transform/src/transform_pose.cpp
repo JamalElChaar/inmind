@@ -11,7 +11,7 @@ TransformPose::TransformPose(const std::string & name, const BT::NodeConfigurati
 BT::PortsList TransformPose::providedPorts(){
     return{
     BT::InputPort<geometry_msgs::msg::PoseStamped>("input_pose"),
-    BT::OutputPort<geometry_msgs::msg::PoseStamped>("transformed_pose")
+    BT::OutputPort<geometry_msgs::msg::PoseStamped>("output_pose")
     };
 }
 BT::NodeStatus TransformPose::tick(){

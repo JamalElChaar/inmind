@@ -3,7 +3,7 @@
 
 #include <behaviortree_cpp_v3/action_node.h>
 #include <rclcpp/rclcpp.hpp>
-#include <geometry_msgs/msg/pose.hpp>
+#include <geometry_msgs/msg/pose_stamped.hpp>
 #include <academy_robot_common_msgs/srv/send_pose.hpp>
 
 // BT node to call the pick and place service wiht the request having the objects pose

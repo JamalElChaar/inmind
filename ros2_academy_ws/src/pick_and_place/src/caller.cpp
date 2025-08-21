@@ -27,13 +27,13 @@ int main(int argc, char **argv)
   }
  // Mimic the pose of the object received from computer vision node
   auto request = std::make_shared<academy_robot_common_msgs::srv::SendPose::Request>();
-  request->pose.pose.position.x = 0.9;
+  request->pose.pose.position.x = 0.63;
   request->pose.pose.position.y = 0.0;
-  request->pose.pose.position.z = -0.08862;
-  request->pose.pose.orientation.w = 0.5;
-  request->pose.pose.orientation.z = 0.5;
-  request->pose.pose.orientation.y = 0.5;
-  request->pose.pose.orientation.x = 0.5;
+  request->pose.pose.position.z = -0.272;
+  request->pose.pose.orientation.w = 0.7071;
+  request->pose.pose.orientation.z = 0.0;
+  request->pose.pose.orientation.y = 0.0;
+  request->pose.pose.orientation.x = -0.7071;
   request->pose.header.frame_id="robot_arm_base_link";
   rclcpp::executors::MultiThreadedExecutor executor;
 

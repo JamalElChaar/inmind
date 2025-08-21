@@ -6,6 +6,7 @@
 #include "grab_pose_and_transform/grab_pose.hpp"
 #include "detect_and_navigate/navigate_to_object.hpp"
 #include "detect_and_navigate/detect_object.hpp"
+#include "pick_and_place/pick_and_place_client.hpp"
 
 int main(int argc, char ** argv){
     rclcpp::init(argc, argv);
@@ -15,7 +16,7 @@ int main(int argc, char ** argv){
     factory.registerNodeType<NavigateToObject>("NavigateToObject");
     factory.registerNodeType<GrabPose>("GrabPose");
     factory.registerNodeType<TransformPose>("TransformPose");
-
+    factory.registerNodeType<PickAndPlaceClient>("PickAndPlaceClient");
     std::string tree_file = ament_index_cpp::get_package_share_directory("bt_starter") +
     "/behavior_tree_xml/main_tree.xml";
     BT::Tree tree = factory.createTreeFromFile(tree_file);

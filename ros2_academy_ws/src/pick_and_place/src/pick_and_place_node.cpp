@@ -7,7 +7,7 @@ PickAndPlace::PickAndPlace(const rclcpp::NodeOptions & options)
 void PickAndPlace::init(){
     arm = std::make_unique<MoveGroupInterface>(shared_from_this(), "ur_arm");
     gripper = std::make_unique<MoveGroupInterface>(shared_from_this(), "hand");
-
+    arm->setPoseReferenceFrame("robot_arm_base_link");
     // initialize poses and scene
     setupScene();
     service_ = this->create_service<academy_robot_common_msgs::srv::SendPose>("pick_and_place_service",
@@ -18,39 +18,42 @@ void PickAndPlace::init(){
 
 void PickAndPlace::loadPoses(const Pose & obj_pose){
     grasp_pose = obj_pose;
-    place_pose = obj_pose;
+    // Orientation to grasp perpendicular to object
+    grasp_pose.pose.orientation.w = 0.7071;
+    grasp_pose.pose.orientation.z = 0.0;
+    grasp_pose.pose.orientation.y = 0.0;
+    grasp_pose.pose.orientation.x = -0.7071;
+    // Small offset due to registration mismatch (pointcloud captured noisy)
+    grasp_pose.pose.position.z +=0.1;
+
+    place_pose = grasp_pose;
     place_pose.pose.position.y += 0.1;
     place_pose.pose.position.x -= 0.1;
     place_pose.pose.position.z += 0.1;
-    // gripper orientation perpendicular to object
-
-    // tf2::Quaternion orientation;
-    // orientation.setRPY(-M_PI / 2, -M_PI / 4, -M_PI / 2);
-    // grasp_pose.pose.orientation = tf2::toMsg(orientation);
 
     // slight offset to avoid collision between hand and object
-    grasp_pose.pose.position.x -= 0.12;
+
+    grasp_pose.pose.position.y -= 0.12;
     pregrasp_pose = grasp_pose;
     // pregrasp is same as grasp but slightly behind
-    pregrasp_pose.pose.position.x -= 0.14;
+    
+    pregrasp_pose.pose.position.y -= 0.05;
 
     lift_pose = grasp_pose;
     lift_pose.pose.position.z += 0.1;
-    // place_pose.pose.orientation = tf2::toMsg(orientation);
     preplace_pose = place_pose;
     preplace_pose.pose.position.z += 0.1;
     return_pose1 = place_pose;
     return_pose1.pose.position.x -=0.1;
 }
 
+// Following is the code to add object to Rviz, uncomment to see it in rviz not gazebo
+
 void PickAndPlace::setupScene(){
     object.id = "object";
     object.header.frame_id = "robot_arm_base_link";
     geometry_msgs::msg::Pose mesh_pose;
-    mesh_pose.orientation.w = 1.0;
-    mesh_pose.position.x = 0.9;
-    mesh_pose.position.y = 0.0;
-    mesh_pose.position.z = -0.08862; 
+    mesh_pose = object_pose.pose;
     shapes::Mesh* m = shapes::createMeshFromResource("package://academy_robot_gazebo_ignition/meshes/socket_cap_screw.stl"
     ,Eigen::Vector3d(0.02, 0.02, 0.02));
     shape_msgs::msg::Mesh mesh_msg;
@@ -62,7 +65,7 @@ void PickAndPlace::setupScene(){
 
     object.operation = object.ADD;
     moveit::planning_interface::PlanningSceneInterface psi;
-    psi.applyCollisionObjects({object});
+//    psi.applyCollisionObjects({object});
 }
 void PickAndPlace::serv_callback(const std::shared_ptr<academy_robot_common_msgs::srv::SendPose::Request> request,
           std::shared_ptr<academy_robot_common_msgs::srv::SendPose::Response> response){
@@ -102,7 +105,6 @@ bool PickAndPlace::execute(){
     "robotiq_85_right_inner_knuckle_link",
     "robotiq_85_right_knuckle_link"
     };
-
     gripper->setStartStateToCurrentState();
     gripper->setJointValueTarget(open_vals);
 

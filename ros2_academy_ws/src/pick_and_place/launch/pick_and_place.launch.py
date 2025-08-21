@@ -8,20 +8,11 @@ def generate_launch_description():
     return LaunchDescription([
         Node(
             package='pick_and_place',
-            executable='main',
+            executable='pick_and_place_exec',
             name='pick_and_place_exec',
             output='screen',
             parameters=[
                 {'use_sim_time': True}
             ],            
-        ),
-        Node(
-            package='pick_and_place',   
-            executable='caller',
-            name='pick_and_place_caller',
-            output='screen',
-            parameters=[
-                {'use_sim_time': True}
-            ],    
-        ),
+        )
     ])

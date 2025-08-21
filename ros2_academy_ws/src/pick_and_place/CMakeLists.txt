@@ -26,14 +26,12 @@ ament_target_dependencies(pick_and_place_node geometric_shapes ${dependencies})
 add_library(${PROJECT_NAME} src/pick_and_place_client.cpp)
 ament_target_dependencies(${PROJECT_NAME} behaviortree_cpp_v3 rclcpp geometry_msgs academy_robot_common_msgs)
 
-add_executable(main src/pick_and_place_exec.cpp)
-ament_target_dependencies(main ${dependencies})
+add_executable(pick_and_place_exec src/pick_and_place_exec.cpp)
+ament_target_dependencies(pick_and_place_exec ${dependencies})
 
-add_executable(caller src/caller.cpp)
-ament_target_dependencies(caller rclcpp geometry_msgs academy_robot_common_msgs)
-target_link_libraries(main pick_and_place_node)
+target_link_libraries(pick_and_place_exec pick_and_place_node)
 install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
-install(TARGETS main caller DESTINATION lib/${PROJECT_NAME})
+install(TARGETS pick_and_place_exec DESTINATION lib/${PROJECT_NAME})
 
 # The following are to make the package importable into other packages, inspired by official rclcpp package's cmake list
 

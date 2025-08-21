@@ -14,7 +14,9 @@
         <GrabPose pose="{raw_pose}"/>
       </RetryUntilSuccessful>
 
-      <TransformPose input_pose="{raw_pose}" transformed_pose="{goal_pose}"/>
+      <TransformPose input_pose="{raw_pose}" output_pose="{goal_pose}"/>
+
+      <PickAndPlaceClient target_pose="{goal_pose}"/>
 
     </Sequence>
   </BehaviorTree>
